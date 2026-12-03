@@ -76,6 +76,7 @@ public partial class TaskQueueViewModel : ViewModelBase
         // Re-initialize with the correct processor since base constructor might have used Current
         Initialize();
         DispatcherHelper.PostOnMainThread(() => _ = RedeemCodes.InitializeAsync());
+        DispatcherHelper.PostOnMainThread(() => _ = ActivityDeadlineFeed.Instance.InitializeAsync());
     }
 
     private string InstanceName => MaaProcessorManager.Instance.GetInstanceName(Processor.InstanceId);

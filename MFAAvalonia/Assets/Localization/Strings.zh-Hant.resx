@@ -2178,6 +2178,51 @@
   <data name="StartEmulatorConnectionFailed" xml:space="preserve"><value>無法連線模擬器，請檢查附加命令、連線設定或增加等待時間。</value></data>
   <data name="StartEmulatorTask" xml:space="preserve"><value>啟動模擬器</value></data>
   <data name="StartTaskGroup" xml:space="preserve"><value>啟動前執行</value></data>
+  <data name="ActivityDeadlines" xml:space="preserve">
+    <value>活動截止</value>
+  </data>
+  <data name="ShowActivityDeadlines" xml:space="preserve">
+    <value>顯示活動截止區</value>
+  </data>
+  <data name="ActivityDeadlineDate" xml:space="preserve">
+    <value>{0} 截止</value>
+  </data>
+  <data name="ActivityDeadlineDays" xml:space="preserve">
+    <value>{0}天後到期</value>
+  </data>
+  <data name="ActivityDeadlineHours" xml:space="preserve">
+    <value>{0}小時後到期</value>
+  </data>
+  <data name="ActivityDeadlineMinutes" xml:space="preserve">
+    <value>{0}分鐘後到期</value>
+  </data>
+  <data name="ActivityDeadlineSoon" xml:space="preserve">
+    <value>即將到期</value>
+  </data>
+  <data name="ActivityCategory_participation" xml:space="preserve">
+    <value>活動參與</value>
+  </data>
+  <data name="ActivityCategory_exchange" xml:space="preserve">
+    <value>商店兌換</value>
+  </data>
+  <data name="ActivityCategory_claim" xml:space="preserve">
+    <value>獎勵領取</value>
+  </data>
+  <data name="ActivityCategory_summon" xml:space="preserve">
+    <value>限時感應</value>
+  </data>
+  <data name="ActivityCategory_purchase" xml:space="preserve">
+    <value>限時購買</value>
+  </data>
+  <data name="ExternalNotificationOnTaskCompleted" xml:space="preserve"><value>任務完成</value></data>
+  <data name="ExternalNotificationOnTaskFailed" xml:space="preserve"><value>任務失敗</value></data>
+  <data name="ExternalNotificationOnActivityDeadline" xml:space="preserve"><value>活動即將截止</value></data>
+  <data name="ExternalNotificationActivityBeforeTasks" xml:space="preserve"><value>任務開始前 · 活動即將截止</value></data>
+  <data name="ExternalNotificationActivityAfterTasks" xml:space="preserve"><value>任務結束後 · 活動即將截止</value></data>
+  <data name="ExternalNotificationInstanceName" xml:space="preserve"><value>執行個體：{0}</value></data>
+  <data name="ExternalNotificationFailedTaskName" xml:space="preserve"><value>失敗任務：{0}</value></data>
+  <data name="ExternalNotificationDailyActivity" xml:space="preserve"><value>今日活躍度：{0}/120</value></data>
+  <data name="ExternalNotificationOnMemoryShopMatch" xml:space="preserve"><value>回憶小舖刷到需求商品</value></data>
 </root>
 
 

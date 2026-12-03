@@ -2185,4 +2185,49 @@
   <data name="StartEmulatorConnectionFailed" xml:space="preserve"><value>エミュレーターに接続できませんでした。起動引数と接続設定を確認するか、待機時間を増やしてください。</value></data>
   <data name="StartEmulatorTask" xml:space="preserve"><value>エミュレーターを起動</value></data>
   <data name="StartTaskGroup" xml:space="preserve"><value>開始前に実行</value></data>
+  <data name="ActivityDeadlines" xml:space="preserve">
+    <value>イベント終了予定</value>
+  </data>
+  <data name="ShowActivityDeadlines" xml:space="preserve">
+    <value>イベント終了予定を表示</value>
+  </data>
+  <data name="ActivityDeadlineDate" xml:space="preserve">
+    <value>{0} に終了</value>
+  </data>
+  <data name="ActivityDeadlineDays" xml:space="preserve">
+    <value>残り {0} 日</value>
+  </data>
+  <data name="ActivityDeadlineHours" xml:space="preserve">
+    <value>残り {0} 時間</value>
+  </data>
+  <data name="ActivityDeadlineMinutes" xml:space="preserve">
+    <value>残り {0} 分</value>
+  </data>
+  <data name="ActivityDeadlineSoon" xml:space="preserve">
+    <value>残り 1 分未満</value>
+  </data>
+  <data name="ActivityCategory_participation" xml:space="preserve">
+    <value>参加</value>
+  </data>
+  <data name="ActivityCategory_exchange" xml:space="preserve">
+    <value>交換</value>
+  </data>
+  <data name="ActivityCategory_claim" xml:space="preserve">
+    <value>受取</value>
+  </data>
+  <data name="ActivityCategory_summon" xml:space="preserve">
+    <value>限定ガチャ</value>
+  </data>
+  <data name="ActivityCategory_purchase" xml:space="preserve">
+    <value>限定販売</value>
+  </data>
+  <data name="ExternalNotificationOnTaskCompleted" xml:space="preserve"><value>タスク完了</value></data>
+  <data name="ExternalNotificationOnTaskFailed" xml:space="preserve"><value>タスク失敗</value></data>
+  <data name="ExternalNotificationOnActivityDeadline" xml:space="preserve"><value>まもなく終了するイベント</value></data>
+  <data name="ExternalNotificationActivityBeforeTasks" xml:space="preserve"><value>タスク開始前 · まもなく終了するイベント</value></data>
+  <data name="ExternalNotificationActivityAfterTasks" xml:space="preserve"><value>タスク終了後 · まもなく終了するイベント</value></data>
+  <data name="ExternalNotificationInstanceName" xml:space="preserve"><value>インスタンス：{0}</value></data>
+  <data name="ExternalNotificationFailedTaskName" xml:space="preserve"><value>失敗したタスク：{0}</value></data>
+  <data name="ExternalNotificationDailyActivity" xml:space="preserve"><value>今日の活躍度：{0}/120</value></data>
+  <data name="ExternalNotificationOnMemoryShopMatch" xml:space="preserve"><value>思い出ショップで対象商品を発見</value></data>
 </root>

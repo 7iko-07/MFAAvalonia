@@ -11,7 +11,7 @@ namespace MFAAvalonia.Helper;
 /// </summary>
 public sealed class EndTaskCoordinator(Action shutdown)
 {
-    public sealed record Cleanup(int Order, string Key, Func<Task<bool>> Execute);
+    public sealed record Cleanup(int Order, string Key, Func<Task<bool>> Execute, string? DisplayName = null);
 
     public sealed class Run(string instanceId, string device, IReadOnlyList<Cleanup> cleanup,
         bool closeApplication, Action cancelled, bool allowFailureCleanup)
@@ -23,6 +23,7 @@ public sealed class EndTaskCoordinator(Action shutdown)
         internal Action Cancelled { get; } = cancelled;
         public bool AllowFailureCleanup { get; } = allowFailureCleanup;
         public bool CleanupFailed { get; internal set; }
+        public string? FailedCleanupName { get; internal set; }
         internal HashSet<Run> Peers { get; } = [];
         internal bool WorkDone;
         internal bool WorkAllowsCleanup;
@@ -182,6 +183,7 @@ public sealed class EndTaskCoordinator(Action shutdown)
     {
         var completed = true;
         var cleanupFailed = false;
+        string? failedCleanupName = null;
         try
         {
             var actions = batch.SelectMany(run => run.Cleanup.Select(action => (run.Device, Action: action)))
@@ -195,14 +197,18 @@ public sealed class EndTaskCoordinator(Action shutdown)
                         completed = false;
                 }
                 if (!completed) break;
+                bool succeeded;
                 try
                 {
-                    if (!await item.Action.Execute().ConfigureAwait(false)) cleanupFailed = true;
+                    succeeded = await item.Action.Execute().ConfigureAwait(false);
                 }
                 catch
                 {
-                    cleanupFailed = true;
+                    succeeded = false;
                 }
+                if (succeeded) continue;
+                cleanupFailed = true;
+                failedCleanupName ??= item.Action.DisplayName;
             }
         }
         catch
@@ -215,6 +221,7 @@ public sealed class EndTaskCoordinator(Action shutdown)
             {
                 run.Cleaning = false;
                 run.CleanupFailed = cleanupFailed;
+                run.FailedCleanupName = failedCleanupName;
                 run.Completion.TrySetResult(completed && run.WorkAllowsCleanup);
             }
             foreach (var device in reservedDevices) _closingDevices.Remove(device);

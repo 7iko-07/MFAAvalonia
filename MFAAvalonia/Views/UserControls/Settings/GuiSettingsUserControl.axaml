@@ -402,6 +402,16 @@
             </DockPanel>
         </suki:GlassCard>
 
+        <suki:GlassCard Margin="0,25,0,0" Padding="25"
+                        IsVisible="{ReflectionBinding Supported, Source={x:Static helper:ActivityDeadlineFeed.Instance}}">
+            <DockPanel>
+                <ToggleSwitch Classes="Switch" DockPanel.Dock="Right" VerticalAlignment="Top"
+                              IsChecked="{ReflectionBinding ShowOnDashboard, Source={x:Static helper:ActivityDeadlineFeed.Instance}, Mode=TwoWay}" />
+                <TextBlock FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Text="{markup:I18n ShowActivityDeadlines}" />
+            </DockPanel>
+        </suki:GlassCard>
+
     </StackPanel>
 
 </UserControl>

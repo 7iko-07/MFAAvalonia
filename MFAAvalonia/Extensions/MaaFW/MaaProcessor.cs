@@ -2888,6 +2888,7 @@ public partial class MaaProcessor
 
         try
         {
+            StartRunNotification(onlyStart);
             _startTime = DateTime.Now;
 
             var needsController = !onlyStart && tasks.Any(task =>
@@ -2970,6 +2971,8 @@ public partial class MaaProcessor
             var status = await task.Run(token);
             if (status != MFATask.MFATaskStatus.SUCCEEDED)
             {
+                if (status == MFATask.MFATaskStatus.FAILED && _runNotification is { } notification)
+                    notification.FailedTaskName = LanguageHelper.GetLocalizedString(task.Name);
                 Status = status;
                 return;
             }
@@ -3842,7 +3845,7 @@ public partial class MaaProcessor
                     }
                 }
 
-                HandleStopResult(status, stopResult, onlyStart, action, isUpdateRelated);
+                await HandleStopResultAsync(status, stopResult, onlyStart, action, isUpdateRelated);
                 settledSuccessfully =
                     (status is MFATask.MFATaskStatus.SUCCEEDED or MFATask.MFATaskStatus.FAILED) &&
                     stopResult == MaaJobStatus.Succeeded;
@@ -3918,11 +3921,11 @@ public partial class MaaProcessor
         return status;
     }
 
-    private void HandleStopResult(MFATask.MFATaskStatus status, MaaJobStatus success, bool onlyStart, Action? action = null, bool isUpdateRelated = false)
+    private async Task HandleStopResultAsync(MFATask.MFATaskStatus status, MaaJobStatus success, bool onlyStart, Action? action = null, bool isUpdateRelated = false)
     {
         if (success == MaaJobStatus.Succeeded)
         {
-            DisplayTaskCompletionMessage(status, onlyStart, action);
+            await DisplayTaskCompletionMessageAsync(status, onlyStart, action);
         }
         else if (success == MaaJobStatus.Invalid)
         {
@@ -3939,7 +3942,7 @@ public partial class MaaProcessor
         _tempTasks = [];
     }
 
-    private void DisplayTaskCompletionMessage(MFATask.MFATaskStatus status, bool onlyStart = false, Action? action = null)
+    private async Task DisplayTaskCompletionMessageAsync(MFATask.MFATaskStatus status, bool onlyStart = false, Action? action = null)
     {
         if (Interlocked.Exchange(ref _stopCompletionMessageHandled, 1) == 1)
         {
@@ -3952,9 +3955,6 @@ public partial class MaaProcessor
         {
             ToastHelper.Info(LangKeys.TaskFailed.ToLocalization(), instanceId: InstanceId);
             AddLogByKey(LangKeys.TaskFailed, (IBrush?)null);
-            ExternalNotificationHelper.ExternalNotificationAsync(Instances.ExternalNotificationSettingsUserControlModel.EnabledCustom
-                ? Instances.ExternalNotificationSettingsUserControlModel.CustomFailureText
-                : LangKeys.TaskFailed.ToLocalization());
         }
         else if (status == MFATask.MFATaskStatus.STOPPED)
         {
@@ -3997,14 +3997,14 @@ public partial class MaaProcessor
             {
                 AddLogByKey(LangKeys.TaskAllCompleted, (IBrush?)null);
             }
-            if (!onlyStart)
-            {
-                ExternalNotificationHelper.ExternalNotificationAsync(Instances.ExternalNotificationSettingsUserControlModel.EnabledCustom
-                    ? Instances.ExternalNotificationSettingsUserControlModel.CustomSuccessText
-                    : LangKeys.TaskAllCompleted.ToLocalization());
-                if (!_runHasEndTasks) HandleAfterTaskOperation();
-            }
         }
+        var notification = SendRunEndNotificationAsync(status, onlyStart);
+        // Let the final notification finish before an operation can exit the application.
+        var afterTask = InstanceConfiguration.GetValue(ConfigurationKeys.AfterTask, "None");
+        if (_endTaskRun?.CloseApplication == true || afterTask is "CloseMFA" or "CloseEmulatorAndMFA" or "ShutDown")
+            await notification;
+        if (status == MFATask.MFATaskStatus.SUCCEEDED && !onlyStart && !_runHasEndTasks)
+            HandleAfterTaskOperation();
         action?.Invoke();
         _startTime = null;
     }

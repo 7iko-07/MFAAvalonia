@@ -19,6 +19,18 @@
         <settings:ExternalNotificationSettingsUserControlModel />
     </Design.DataContext>
     <StackPanel Spacing="5">
+        <suki:GlassCard Padding="25,7,25,7">
+            <WrapPanel>
+                <CheckBox Margin="0,0,16,0" IsChecked="{Binding NotifyOnTaskCompleted}"
+                          Content="{markup:I18n ExternalNotificationOnTaskCompleted}" />
+                <CheckBox Margin="0,0,16,0" IsChecked="{Binding NotifyOnTaskFailed}"
+                          Content="{markup:I18n ExternalNotificationOnTaskFailed}" />
+                <CheckBox Margin="0,0,16,0" IsChecked="{Binding NotifyOnActivityDeadline}"
+                          Content="{markup:I18n ExternalNotificationOnActivityDeadline}" />
+                <CheckBox IsChecked="{Binding NotifyOnMemoryShopMatch}"
+                          Content="{markup:I18n ExternalNotificationOnMemoryShopMatch}" />
+            </WrapPanel>
+        </suki:GlassCard>
         <suki:GlassCard IsVisible="{calcBinding:Binding 'EnabledExternalNotificationProviderCount > 0'}"
                         Padding="25,7,25,7">
             <StackPanel Spacing="8">
@@ -59,12 +71,6 @@
                 <DockPanel IsVisible="{Binding EnabledCustom}">
                     <TextBox
                         DockPanel.Dock="Right" MaxHeight="40"
-                        Text="{Binding CustomFailureText, UpdateSourceTrigger=PropertyChanged}"
-                        Watermark="{markup:I18n {x:Static helper:LangKeys.ExternalNotificationCustomNotificationContentFailure}}"
-                        Width="215">
-                    </TextBox>
-                    <TextBox
-                        DockPanel.Dock="Right" MaxHeight="40"
                         Text="{Binding CustomSuccessText, UpdateSourceTrigger=PropertyChanged}"
                         Watermark="{markup:I18n {x:Static helper:LangKeys.ExternalNotificationCustomNotificationContentSuccess}}"
                         Width="215">
@@ -72,7 +78,7 @@
                     <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
                         <TextBlock
                             FontSize="16"
-                            Text="{markup:I18n {x:Static helper:LangKeys.ExternalNotificationSendTest}}"
+                            Text="{markup:I18n {x:Static helper:LangKeys.ExternalNotificationCustomNotificationContentSuccess}}"
                             VerticalAlignment="Center" />
                     </StackPanel>
                 </DockPanel>

@@ -33,6 +33,9 @@ public partial class MaaProcessor
             }
             if (run.CleanupFailed && !run.AllowFailureCleanup)
                 Status = MFATask.MFATaskStatus.FAILED;
+            if (workStatus == MFATask.MFATaskStatus.SUCCEEDED && Status == MFATask.MFATaskStatus.FAILED
+                && _runNotification is { } notification)
+                notification.FailedTaskName = run.FailedCleanupName;
         }
         else
         {
@@ -132,7 +135,7 @@ public partial class MaaProcessor
                         var succeeded = EmulatorHelper.KillEmulatorModeSwitcher(this, allowFallback: false);
                         if (!succeeded) ReportEndTaskFailure("EndTaskFailed");
                         return succeeded;
-                    })));
+                    }), task.Name));
                 }
                 else
                 {
@@ -159,7 +162,7 @@ public partial class MaaProcessor
                             ReportEndTaskFailure("EndTaskFailed");
                             return false;
                         }
-                    }));
+                    }, task.Name));
                 }
             }
 

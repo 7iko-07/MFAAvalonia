@@ -184,8 +184,8 @@ public partial class MaaProcessor : IDisposable
     private void ClearTaskbarProgress() { }
     private void SetWaitingForModal(bool value) { }
     private void AddLogByKey(string key, IBrush brush) { }
-    private void HandleStopResult(MFATask.MFATaskStatus status, MaaJobStatus result, bool onlyStart, Action action, bool update)
-    { if (ResultError != null) throw ResultError; action?.Invoke(); }
+    private Task HandleStopResultAsync(MFATask.MFATaskStatus status, MaaJobStatus result, bool onlyStart, Action action, bool update)
+    { if (ResultError != null) throw ResultError; action?.Invoke(); return Task.CompletedTask; }
     private void HandleStopException(Exception ex) => Errors.Add(ex);
     // PROCESSOR_METHODS
 }

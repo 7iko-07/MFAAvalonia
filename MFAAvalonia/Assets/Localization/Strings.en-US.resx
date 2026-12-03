@@ -2190,6 +2190,51 @@ Please do not copy only the main executable by itself.</value>
   <data name="StartEmulatorConnectionFailed" xml:space="preserve"><value>Could not connect to the emulator. Check the launch arguments and connection settings, or increase the wait time.</value></data>
   <data name="StartEmulatorTask" xml:space="preserve"><value>Start emulator</value></data>
   <data name="StartTaskGroup" xml:space="preserve"><value>Run before tasks</value></data>
+  <data name="ActivityDeadlines" xml:space="preserve">
+    <value>Activity deadlines</value>
+  </data>
+  <data name="ShowActivityDeadlines" xml:space="preserve">
+    <value>Show activity deadlines</value>
+  </data>
+  <data name="ActivityDeadlineDate" xml:space="preserve">
+    <value>Ends {0}</value>
+  </data>
+  <data name="ActivityDeadlineDays" xml:space="preserve">
+    <value>{0} d left</value>
+  </data>
+  <data name="ActivityDeadlineHours" xml:space="preserve">
+    <value>{0} h left</value>
+  </data>
+  <data name="ActivityDeadlineMinutes" xml:space="preserve">
+    <value>{0} min left</value>
+  </data>
+  <data name="ActivityDeadlineSoon" xml:space="preserve">
+    <value>&lt;1 min left</value>
+  </data>
+  <data name="ActivityCategory_participation" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="ActivityCategory_exchange" xml:space="preserve">
+    <value>Exchange</value>
+  </data>
+  <data name="ActivityCategory_claim" xml:space="preserve">
+    <value>Claim</value>
+  </data>
+  <data name="ActivityCategory_summon" xml:space="preserve">
+    <value>Summon</value>
+  </data>
+  <data name="ActivityCategory_purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="ExternalNotificationOnTaskCompleted" xml:space="preserve"><value>Tasks completed</value></data>
+  <data name="ExternalNotificationOnTaskFailed" xml:space="preserve"><value>Task failed</value></data>
+  <data name="ExternalNotificationOnActivityDeadline" xml:space="preserve"><value>Activities ending soon</value></data>
+  <data name="ExternalNotificationActivityBeforeTasks" xml:space="preserve"><value>Before tasks · Activities ending soon</value></data>
+  <data name="ExternalNotificationActivityAfterTasks" xml:space="preserve"><value>After tasks · Activities ending soon</value></data>
+  <data name="ExternalNotificationInstanceName" xml:space="preserve"><value>Instance: {0}</value></data>
+  <data name="ExternalNotificationFailedTaskName" xml:space="preserve"><value>Failed task: {0}</value></data>
+  <data name="ExternalNotificationDailyActivity" xml:space="preserve"><value>Daily activity: {0}/120</value></data>
+  <data name="ExternalNotificationOnMemoryShopMatch" xml:space="preserve"><value>Memory Shop target item found</value></data>
 </root>
 
 

@@ -38,6 +38,14 @@ public partial class ExternalNotificationSettingsUserControlModel : ViewModelBas
         CustomWebhookEnabled = EnabledExternalNotificationProviderList.Contains(ExternalNotificationHelper.Key.CustomWebhookKey);
     }
 
+    public void ReloadNotificationEvents()
+    {
+        NotifyOnTaskCompleted = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnTaskCompleted, true);
+        NotifyOnTaskFailed = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnTaskFailed, true);
+        NotifyOnActivityDeadline = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnActivityDeadline, true);
+        NotifyOnMemoryShopMatch = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnMemoryShopMatch, true);
+    }
+
     public static readonly List<string> EnabledExternalNotificationProviderList = ExternalNotificationProviders
         .Where(s => ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationEnabled, string.Empty).Split(',').Contains(s.ResourceKey))
         .Distinct().Select(t => t.ResourceKey)
@@ -70,6 +78,18 @@ public partial class ExternalNotificationSettingsUserControlModel : ViewModelBas
 
     [ObservableProperty] private int _enabledExternalNotificationProviderCount = EnabledExternalNotificationProviderList.Count;
 
+    [ObservableProperty] private bool _notifyOnTaskCompleted = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnTaskCompleted, true);
+    partial void OnNotifyOnTaskCompletedChanged(bool value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationOnTaskCompleted, value);
+
+    [ObservableProperty] private bool _notifyOnTaskFailed = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnTaskFailed, true);
+    partial void OnNotifyOnTaskFailedChanged(bool value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationOnTaskFailed, value);
+
+    [ObservableProperty] private bool _notifyOnActivityDeadline = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnActivityDeadline, true);
+    partial void OnNotifyOnActivityDeadlineChanged(bool value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationOnActivityDeadline, value);
+
+    [ObservableProperty] private bool _notifyOnMemoryShopMatch = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationOnMemoryShopMatch, true);
+    partial void OnNotifyOnMemoryShopMatchChanged(bool value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationOnMemoryShopMatch, value);
+
 #pragma warning disable CS4014 // 由于等待不会停止
     [RelayCommand]
     private void ExternalNotificationSendTest()
@@ -80,9 +100,6 @@ public partial class ExternalNotificationSettingsUserControlModel : ViewModelBas
 
     [ObservableProperty] private string _customSuccessText = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationCustomSuccessText, string.Empty);
     partial void OnCustomSuccessTextChanged(string value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationCustomSuccessText, value);
-
-    [ObservableProperty] private string _customFailureText = ConfigurationManager.Current.GetValue(ConfigurationKeys.ExternalNotificationCustomFailureText, string.Empty);
-    partial void OnCustomFailureTextChanged(string value) => HandlePropertyChanged(ConfigurationKeys.ExternalNotificationCustomFailureText, value);
 
     #endregion
 

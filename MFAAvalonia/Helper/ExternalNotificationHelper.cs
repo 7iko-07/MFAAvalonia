@@ -23,7 +23,8 @@ public static class ExternalNotificationHelper
 
     public async static Task ExternalNotificationAsync(string message, CancellationToken cancellationToken = default)
     {
-        var enabledProviders = ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList;
+        var enabledProviders = DispatcherHelper.RunOnMainThread(() =>
+            ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.ToArray());
 
         foreach (var enabledProvider in enabledProviders)
         {

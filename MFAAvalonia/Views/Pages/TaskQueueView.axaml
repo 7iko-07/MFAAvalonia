@@ -25,6 +25,7 @@
              xmlns:behaviors="using:Avalonia.Xaml.Interactions.Core"
              xmlns:interaction="using:Avalonia.Xaml.Interactivity"
              xmlns:avalonia="https://github.com/whistyun/Markdown.Avalonia.Tight"
+             xmlns:utilities="clr-namespace:MFAAvalonia.Utilities"
              xmlns:helper="clr-namespace:MFAAvalonia.Helper"
              xmlns:avalonia1="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
              xmlns:other="clr-namespace:MFAAvalonia.ViewModels.Other"
@@ -1576,9 +1577,9 @@
                                      CardId="log"
                                      GridColumn="3"
                                      GridRow="6"
-                                     GridColumnSpan="9"
+                                     GridColumnSpan="6"
                                      GridRowSpan="2"
-                                     ExpandedColumnSpan="9"
+                                     ExpandedColumnSpan="6"
                                      ExpandedRowSpan="2">
                 <dashboard:DashboardCard.TitleContent>
                     <TextBlock FontSize="11"
@@ -1706,6 +1707,56 @@
                                         </ContentControl.MaxWidth>
                                     </ContentControl>
                                 </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </dashboard:DashboardCard>
+
+            <dashboard:DashboardCard x:Name="ActivityDeadlineCard"
+                                     CardId="activity_deadlines"
+                                     GridColumn="9"
+                                     GridRow="6"
+                                     GridColumnSpan="3"
+                                     GridRowSpan="2"
+                                     ExpandedColumnSpan="3"
+                                     ExpandedRowSpan="2"
+                                     DataContext="{x:Static helper:ActivityDeadlineFeed.Instance}"
+                                     x:DataType="helper:ActivityDeadlineFeed"
+                                     IsVisible="{Binding IsVisible}">
+                <dashboard:DashboardCard.TitleContent>
+                    <TextBlock FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource SukiLowText}"
+                               Margin="2,0,0,0"
+                               Text="{markup:I18n ActivityDeadlines}"
+                               VerticalAlignment="Center" />
+                </dashboard:DashboardCard.TitleContent>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="helper:ActivityDeadlineRow">
+                                <Button Classes="BasicTight TaskQueueBasicTight" Padding="2,2"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                        ToolTip.Tip="{Binding Details}"
+                                        AutomationProperties.Name="{Binding Details}"
+                                        Command="{x:Static utilities:UrlUtilities.OpenLink}"
+                                        CommandParameter="{Binding SourceUrl}">
+                                    <TextBlock FontSize="12" TextWrapping="Wrap">
+                                        <TextBlock.Styles>
+                                            <Style Selector="Run.urgent">
+                                                <Setter Property="Foreground" Value="{DynamicResource SukiWarningColor}" />
+                                            </Style>
+                                        </TextBlock.Styles>
+                                        <Run Text="{Binding Countdown}" FontSize="11" FontWeight="SemiBold"
+                                             Classes.urgent="{Binding Urgent}" />
+                                        <Run Text="&#32;" />
+                                        <Run Text="{Binding Name}" />
+                                        <Run Text="&#32;" />
+                                        <Run Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource SukiLowText}" />
+                                    </TextBlock>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

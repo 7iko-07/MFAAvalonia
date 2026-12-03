@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -88,6 +89,7 @@ public sealed class DashboardCardGrid : Panel
 
     private DashboardCard? _draggingCard;
     private DashboardCard? _maximizedCard;
+    private readonly Dictionary<DashboardCard, IDisposable> _maximizedVisibility = new();
     private HiddenLayout? _maximizedLayout;
     private bool _isApplyingMaximize;
     private Point _dragStartPosition;
@@ -282,11 +284,14 @@ public sealed class DashboardCardGrid : Panel
         }
 
         _hiddenCards.Remove(card);
+        if (_maximizedVisibility.Remove(card, out var visibilityOverride))
+            visibilityOverride.Dispose();
 
         if (ReferenceEquals(_maximizedCard, card))
         {
             _maximizedCard = null;
             _maximizedLayout = null;
+            ClearMaximizedVisibility();
         }
     }
 
@@ -771,7 +776,8 @@ public sealed class DashboardCardGrid : Panel
             var effectiveColumns = layoutMeta?.Columns > 0 ? layoutMeta.Columns : Columns;
             var effectiveRows = layoutMeta?.Rows > 0 ? layoutMeta.Rows : Rows;
 
-            if (HasOverlaps(layouts, effectiveColumns, effectiveRows))
+            var requiredLayouts = layouts.Where(layout => layout.Id != ActivityDeadlineCardId);
+            if (HasOverlaps(requiredLayouts, effectiveColumns, effectiveRows))
             {
                 layouts = defaults;
                 hasConfigLayouts = false;
@@ -865,6 +871,7 @@ public sealed class DashboardCardGrid : Panel
             card.GridRowSpan = layout.IsCollapsed ? 1 : Math.Max(1, layout.RowSpan);
         }
 
+        PlaceActivityDeadlineCard();
         _suppressLayoutSave = false;
         InvalidateMeasure();
         InvalidateArrange();
@@ -1127,6 +1134,7 @@ public sealed class DashboardCardGrid : Panel
             card.ExpandedRowSpan = rowSpan;
         }
 
+        PlaceActivityDeadlineCard();
         _suppressLayoutSave = false;
         InvalidateMeasure();
         InvalidateArrange();
@@ -1310,7 +1318,8 @@ public sealed class DashboardCardGrid : Panel
                 colSpan = Math.Clamp(colSpan, 1, columns);
                 rowSpan = Math.Clamp(rowSpan, 1, rows - row);
 
-                var w = colSpan * metrics.CellWidth + (colSpan - 1) * CellSpacing;
+                var displayedSpan = GetDisplayedColumnSpan(card, colSpan, rowSpan);
+                var w = displayedSpan * metrics.CellWidth + (displayedSpan - 1) * CellSpacing;
                 var h = metrics.RowMetrics.Height(row, rowSpan);
 
                 c.Measure(new Size(Math.Max(0, w), Math.Max(0, h)));
@@ -1388,7 +1397,8 @@ public sealed class DashboardCardGrid : Panel
             var x = Padding.Left + col * metrics.CellPitchX;
             var y = Padding.Top + metrics.RowMetrics.Offset(row);
 
-            var w = colSpan * metrics.CellWidth + (colSpan - 1) * CellSpacing;
+            var displayedSpan = GetDisplayedColumnSpan(card, colSpan, rowSpan);
+            var w = displayedSpan * metrics.CellWidth + (displayedSpan - 1) * CellSpacing;
             var h = metrics.RowMetrics.Height(row, rowSpan);
 
             card.GridColumn = col;
@@ -1435,8 +1445,59 @@ public sealed class DashboardCardGrid : Panel
         return Math.Clamp(index, 0, count - 1);
     }
 
+    private const string ActivityDeadlineCardId = "activity_deadlines";
+
+    private void PlaceActivityDeadlineCard()
+    {
+        var cards = Children.OfType<DashboardCard>();
+        var activity = cards.FirstOrDefault(card => card.CardId == ActivityDeadlineCardId);
+        if (activity is null) return;
+
+        // Migrate the standard layout where the log filled the entire bottom row.
+        var log = cards.FirstOrDefault(card => card.CardId == "log");
+        if (activity is { GridColumn: 9, GridRow: 6, GridColumnSpan: 3 }
+            && log is { GridColumn: 3, GridRow: 6, GridColumnSpan: 9 })
+        {
+            log.GridColumnSpan = 6;
+            log.ExpandedColumnSpan = 6;
+        }
+
+        if (!activity.IsVisible)
+        {
+            _hiddenCards[activity] = HiddenLayout.FromCard(activity);
+            return;
+        }
+
+        if (!TryPlaceCard(activity, activity.GridColumn, activity.GridRow, activity.GridColumnSpan, activity.GridRowSpan))
+            PlaceActivityInFreeSpace(activity, activity.GridColumnSpan, activity.GridRowSpan);
+    }
+
+    private void PlaceActivityInFreeSpace(DashboardCard activity, int colSpan, int rowSpan)
+    {
+        if (TryPlaceFirstAvailable(activity, colSpan, rowSpan)) return;
+
+        // A fully occupied custom layout keeps its existing cards.
+        var newRow = Rows;
+        Rows += rowSpan;
+        TryPlaceCard(activity, Columns - colSpan, newRow, colSpan, rowSpan);
+    }
+
+    private int GetDisplayedColumnSpan(DashboardCard card, int columnSpan, int rowSpan)
+    {
+        if (card is { CardId: "log", GridColumn: 3, GridRow: 6 } && columnSpan == 6
+            && _maximizedCard is null
+            && Children.OfType<DashboardCard>().Any(other => other is
+                { CardId: ActivityDeadlineCardId, IsVisible: false, GridColumn: 9, GridRow: 6, GridColumnSpan: 3 })
+            && CanPlace(card, card.GridColumn, card.GridRow, 9, rowSpan))
+            return 9;
+        return columnSpan;
+    }
+
     private void OnCardVisibilityChanged(DashboardCard card, bool isVisible)
     {
+
+        if (!_layoutLoaded && card.CardId == ActivityDeadlineCardId)
+            return;
         if (!isVisible)
         {
             if (!_hiddenCards.ContainsKey(card))
@@ -1466,11 +1527,11 @@ public sealed class DashboardCardGrid : Panel
 
         if (!TryPlaceCard(card, col, row, colSpan, rowSpan))
         {
-            if (!TryPlaceFirstAvailable(card, colSpan, rowSpan)
-                && !TryPlaceFirstAvailable(card, 1, 1))
-            {
+            if (card.CardId == ActivityDeadlineCardId)
+                PlaceActivityInFreeSpace(card, colSpan, rowSpan);
+            else if (!TryPlaceFirstAvailable(card, colSpan, rowSpan)
+                     && !TryPlaceFirstAvailable(card, 1, 1))
                 TryPlaceCard(card, 0, 0, 1, 1);
-            }
         }
 
         card.ExpandedColumnSpan = Math.Max(1, layout.ExpandedColSpan);
@@ -1630,14 +1691,20 @@ public sealed class DashboardCardGrid : Panel
         {
             foreach (var other in Children.OfType<DashboardCard>())
             {
-                if (!ReferenceEquals(other, card))
-                {
-                    other.IsVisible = false;
-                }
+                if (!ReferenceEquals(other, card)
+                    && other.SetValue(IsVisibleProperty, false, BindingPriority.Animation) is { } visibilityOverride)
+                    _maximizedVisibility[other] = visibilityOverride;
             }
         });
         InvalidateMeasure();
         InvalidateArrange();
+    }
+
+    private void ClearMaximizedVisibility()
+    {
+        foreach (var visibilityOverride in _maximizedVisibility.Values)
+            visibilityOverride.Dispose();
+        _maximizedVisibility.Clear();
     }
 
     private void RestoreMaximize(DashboardCard card)
@@ -1656,13 +1723,7 @@ public sealed class DashboardCardGrid : Panel
             card.IsCollapsed = _maximizedLayout.IsCollapsed;
         }
 
-        foreach (var other in Children.OfType<DashboardCard>())
-        {
-            if (!ReferenceEquals(other, card))
-            {
-                other.IsVisible = true;
-            }
-        }
+        ClearMaximizedVisibility();
 
         card.IsMaximizeTransitionActive = true;
         card.ZIndex = 100;

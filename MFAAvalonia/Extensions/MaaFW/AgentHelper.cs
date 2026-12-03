@@ -742,6 +742,8 @@ public static class AgentHelper
         try { outData = Regex.Replace(outData, @"\x1B\[[0-9;]*[a-zA-Z]", ""); }
         catch (Exception) { }
         outData = DecodeUnicodeEscapes(outData);
+        processor.RecordDailyActivity(outData);
+        processor.NotifyMemoryShopMatch(outData);
 
         DispatcherHelper.PostOnMainThread(() =>
         {
