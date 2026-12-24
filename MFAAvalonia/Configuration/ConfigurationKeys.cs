@@ -116,10 +116,6 @@ public static class ConfigurationKeys
     #region 外部通知
 
     public const string ExternalNotificationEnabled = "ExternalNotificationEnabled";
-    public const string ExternalNotificationOnTaskCompleted = "ExternalNotificationOnTaskCompleted";
-    public const string ExternalNotificationOnTaskFailed = "ExternalNotificationOnTaskFailed";
-    public const string ExternalNotificationOnActivityDeadline = "ExternalNotificationOnActivityDeadline";
-    public const string ExternalNotificationOnMemoryShopMatch = "ExternalNotificationOnMemoryShopMatch";
     public const string ExternalNotificationDingTalkToken = "ExternalNotificationDingTalkToken";
     public const string ExternalNotificationDingTalkSecret = "ExternalNotificationDingTalkSecret";
     public const string ExternalNotificationEmailAccount = "ExternalNotificationEmailAccount";

@@ -21,7 +21,8 @@ public static class ExternalNotificationHelper
 {
     #region 总调用入口
 
-    public async static Task ExternalNotificationAsync(string message, CancellationToken cancellationToken = default)
+    public async static Task ExternalNotificationAsync(string message, CancellationToken cancellationToken = default,
+        string? serverChanTitle = null)
     {
         var enabledProviders = DispatcherHelper.RunOnMainThread(() =>
             ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.ToArray());
@@ -93,6 +94,7 @@ public static class ExternalNotificationHelper
                 case Key.ServerChanKey:
                     await ServerChan.SendAsync(
                         Instances.ExternalNotificationSettingsUserControlModel.ServerChanSendKey,
+                        serverChanTitle ?? LangKeys.ExternalNotificationSendTest.ToLocalization(),
                         message,
                         cancellationToken
                     );
@@ -799,7 +801,7 @@ public static class ExternalNotificationHelper
 
     public static class ServerChan
     {
-        public async static Task<bool> SendAsync(string sendKey, string info, CancellationToken cancellationToken = default)
+        public async static Task<bool> SendAsync(string sendKey, string title, string info, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -825,7 +827,7 @@ public static class ExternalNotificationHelper
                     url = $"https://sctapi.ftqq.com/{sendKey}.send";
                 }
 
-                var postData = $"title={WebUtility.UrlEncode("[MFA] Notification Service")}&desp={WebUtility.UrlEncode(info)}";
+                var postData = $"title={WebUtility.UrlEncode(title)}&desp={WebUtility.UrlEncode(info)}";
 
                 using var client = VersionChecker.CreateHttpClientWithProxy();
                 var content = new StringContent(postData, Encoding.UTF8, "application/x-www-form-urlencoded");

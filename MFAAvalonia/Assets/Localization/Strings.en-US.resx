@@ -2193,9 +2193,6 @@ Please do not copy only the main executable by itself.</value>
   <data name="ActivityDeadlines" xml:space="preserve">
     <value>Activity deadlines</value>
   </data>
-  <data name="ShowActivityDeadlines" xml:space="preserve">
-    <value>Show activity deadlines</value>
-  </data>
   <data name="ActivityDeadlineDate" xml:space="preserve">
     <value>Ends {0}</value>
   </data>
@@ -2226,15 +2223,15 @@ Please do not copy only the main executable by itself.</value>
   <data name="ActivityCategory_purchase" xml:space="preserve">
     <value>Purchase</value>
   </data>
-  <data name="ExternalNotificationOnTaskCompleted" xml:space="preserve"><value>Tasks completed</value></data>
-  <data name="ExternalNotificationOnTaskFailed" xml:space="preserve"><value>Task failed</value></data>
-  <data name="ExternalNotificationOnActivityDeadline" xml:space="preserve"><value>Activities ending soon</value></data>
+  <data name="ServerChanTaskCompletedTitle" xml:space="preserve"><value>✅ Shining Nikki · Daily tasks completed</value></data>
+  <data name="ServerChanTaskFailedTitle" xml:space="preserve"><value>❌ Shining Nikki · Task failed</value></data>
+  <data name="ServerChanActivityTitle" xml:space="preserve"><value>⏰ Shining Nikki · Events ending soon ({0})</value></data>
+  <data name="ServerChanMemoryShopTitle" xml:space="preserve"><value>🛍️ Shining Nikki · Target item found in Memory Shop</value></data>
   <data name="ExternalNotificationActivityBeforeTasks" xml:space="preserve"><value>Before tasks · Activities ending soon</value></data>
   <data name="ExternalNotificationActivityAfterTasks" xml:space="preserve"><value>After tasks · Activities ending soon</value></data>
   <data name="ExternalNotificationInstanceName" xml:space="preserve"><value>Instance: {0}</value></data>
   <data name="ExternalNotificationFailedTaskName" xml:space="preserve"><value>Failed task: {0}</value></data>
   <data name="ExternalNotificationDailyActivity" xml:space="preserve"><value>Daily activity: {0}/120</value></data>
-  <data name="ExternalNotificationOnMemoryShopMatch" xml:space="preserve"><value>Memory Shop target item found</value></data>
 </root>
 
 

@@ -2188,9 +2188,6 @@
   <data name="ActivityDeadlines" xml:space="preserve">
     <value>イベント終了予定</value>
   </data>
-  <data name="ShowActivityDeadlines" xml:space="preserve">
-    <value>イベント終了予定を表示</value>
-  </data>
   <data name="ActivityDeadlineDate" xml:space="preserve">
     <value>{0} に終了</value>
   </data>
@@ -2221,13 +2218,13 @@
   <data name="ActivityCategory_purchase" xml:space="preserve">
     <value>限定販売</value>
   </data>
-  <data name="ExternalNotificationOnTaskCompleted" xml:space="preserve"><value>タスク完了</value></data>
-  <data name="ExternalNotificationOnTaskFailed" xml:space="preserve"><value>タスク失敗</value></data>
-  <data name="ExternalNotificationOnActivityDeadline" xml:space="preserve"><value>まもなく終了するイベント</value></data>
+  <data name="ServerChanTaskCompletedTitle" xml:space="preserve"><value>✅ シャイニングニキ · デイリータスク完了</value></data>
+  <data name="ServerChanTaskFailedTitle" xml:space="preserve"><value>❌ シャイニングニキ · タスク実行失敗</value></data>
+  <data name="ServerChanActivityTitle" xml:space="preserve"><value>⏰ シャイニングニキ · まもなく終了するイベント {0} 件</value></data>
+  <data name="ServerChanMemoryShopTitle" xml:space="preserve"><value>🛍️ シャイニングニキ · 思い出ショップで対象商品を発見</value></data>
   <data name="ExternalNotificationActivityBeforeTasks" xml:space="preserve"><value>タスク開始前 · まもなく終了するイベント</value></data>
   <data name="ExternalNotificationActivityAfterTasks" xml:space="preserve"><value>タスク終了後 · まもなく終了するイベント</value></data>
   <data name="ExternalNotificationInstanceName" xml:space="preserve"><value>インスタンス：{0}</value></data>
   <data name="ExternalNotificationFailedTaskName" xml:space="preserve"><value>失敗したタスク：{0}</value></data>
   <data name="ExternalNotificationDailyActivity" xml:space="preserve"><value>今日の活躍度：{0}/120</value></data>
-  <data name="ExternalNotificationOnMemoryShopMatch" xml:space="preserve"><value>思い出ショップで対象商品を発見</value></data>
 </root>

@@ -1,6 +1,5 @@
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MFAAvalonia.Configuration;
 using MFAAvalonia.Extensions;
 using System;
 using System.Collections.Generic;
@@ -57,7 +56,6 @@ public sealed partial class ActivityDeadlineRow : ObservableObject
 
 public sealed partial class ActivityDeadlineFeed : ObservableObject
 {
-    private const string VisibilityKey = "UI.ShowActivityDeadlines";
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(15);
     internal static readonly TimeSpan Beijing = TimeSpan.FromHours(8);
     public static ActivityDeadlineFeed Instance { get; } = new();
@@ -71,20 +69,7 @@ public sealed partial class ActivityDeadlineFeed : ObservableObject
     private DateTimeOffset _nextRefresh;
 
     public ObservableCollection<ActivityDeadlineRow> Rows { get; } = [];
-    [ObservableProperty] private bool _supported;
-
-    private bool _showOnDashboard = true;
-    public bool ShowOnDashboard
-    {
-        get => _showOnDashboard;
-        set
-        {
-            if (!SetProperty(ref _showOnDashboard, value)) return;
-            GlobalConfiguration.SetValue(VisibilityKey, value.ToString());
-            OnPropertyChanged(nameof(IsVisible));
-        }
-    }
-    public bool IsVisible => Supported && ShowOnDashboard;
+    [ObservableProperty] private bool _isVisible;
 
     private ActivityDeadlineFeed() { }
 
@@ -108,10 +93,7 @@ public sealed partial class ActivityDeadlineFeed : ObservableObject
             return;
         }
 
-        _showOnDashboard = !bool.TryParse(GlobalConfiguration.GetValue(VisibilityKey), out var enabled) || enabled;
-        Supported = true;
-        OnPropertyChanged(nameof(ShowOnDashboard));
-        OnPropertyChanged(nameof(IsVisible));
+        IsVisible = true;
         var cacheKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(_url.AbsoluteUri)));
         _cachePath = Path.Combine(AppPaths.ConfigDirectory, "activity-deadlines-" + cacheKey + ".json");
         try
@@ -212,8 +194,13 @@ public sealed partial class ActivityDeadlineFeed : ObservableObject
         UpdateRows(DateTimeOffset.UtcNow);
     }
 
-    internal string GetUpcomingNotification(DateTimeOffset now) => string.Join("\n\n",
-        Upcoming(now).Select(activity => $"{activity.Name} · {activity.DeadlineText}\n{activity.Source.AbsoluteUri}"));
+    internal (int Count, string Text) GetUpcomingNotification(DateTimeOffset now)
+    {
+        var entries = Upcoming(now)
+            .Select(activity => $"{activity.Name} · {activity.DeadlineText}\n{activity.Source.AbsoluteUri}")
+            .ToArray();
+        return (entries.Length, string.Join("\n\n", entries));
+    }
 
     private IEnumerable<ActivityDeadline> Upcoming(DateTimeOffset now)
     {

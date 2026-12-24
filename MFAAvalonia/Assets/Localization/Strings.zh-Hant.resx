@@ -2181,9 +2181,6 @@
   <data name="ActivityDeadlines" xml:space="preserve">
     <value>活動截止</value>
   </data>
-  <data name="ShowActivityDeadlines" xml:space="preserve">
-    <value>顯示活動截止區</value>
-  </data>
   <data name="ActivityDeadlineDate" xml:space="preserve">
     <value>{0} 截止</value>
   </data>
@@ -2214,15 +2211,15 @@
   <data name="ActivityCategory_purchase" xml:space="preserve">
     <value>限時購買</value>
   </data>
-  <data name="ExternalNotificationOnTaskCompleted" xml:space="preserve"><value>任務完成</value></data>
-  <data name="ExternalNotificationOnTaskFailed" xml:space="preserve"><value>任務失敗</value></data>
-  <data name="ExternalNotificationOnActivityDeadline" xml:space="preserve"><value>活動即將截止</value></data>
+  <data name="ServerChanTaskCompletedTitle" xml:space="preserve"><value>✅ 閃耀暖暖 · 日常任務完成</value></data>
+  <data name="ServerChanTaskFailedTitle" xml:space="preserve"><value>❌ 閃耀暖暖 · 任務執行失敗</value></data>
+  <data name="ServerChanActivityTitle" xml:space="preserve"><value>⏰ 閃耀暖暖 · {0} 個活動即將截止</value></data>
+  <data name="ServerChanMemoryShopTitle" xml:space="preserve"><value>🛍️ 閃耀暖暖 · 回憶小舖刷到目標商品</value></data>
   <data name="ExternalNotificationActivityBeforeTasks" xml:space="preserve"><value>任務開始前 · 活動即將截止</value></data>
   <data name="ExternalNotificationActivityAfterTasks" xml:space="preserve"><value>任務結束後 · 活動即將截止</value></data>
   <data name="ExternalNotificationInstanceName" xml:space="preserve"><value>執行個體：{0}</value></data>
   <data name="ExternalNotificationFailedTaskName" xml:space="preserve"><value>失敗任務：{0}</value></data>
   <data name="ExternalNotificationDailyActivity" xml:space="preserve"><value>今日活躍度：{0}/120</value></data>
-  <data name="ExternalNotificationOnMemoryShopMatch" xml:space="preserve"><value>回憶小舖刷到需求商品</value></data>
 </root>
 
 

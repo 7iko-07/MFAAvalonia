@@ -19,18 +19,6 @@
         <settings:ExternalNotificationSettingsUserControlModel />
     </Design.DataContext>
     <StackPanel Spacing="5">
-        <suki:GlassCard Padding="25,7,25,7">
-            <WrapPanel>
-                <CheckBox Margin="0,0,16,0" IsChecked="{Binding NotifyOnTaskCompleted}"
-                          Content="{markup:I18n ExternalNotificationOnTaskCompleted}" />
-                <CheckBox Margin="0,0,16,0" IsChecked="{Binding NotifyOnTaskFailed}"
-                          Content="{markup:I18n ExternalNotificationOnTaskFailed}" />
-                <CheckBox Margin="0,0,16,0" IsChecked="{Binding NotifyOnActivityDeadline}"
-                          Content="{markup:I18n ExternalNotificationOnActivityDeadline}" />
-                <CheckBox IsChecked="{Binding NotifyOnMemoryShopMatch}"
-                          Content="{markup:I18n ExternalNotificationOnMemoryShopMatch}" />
-            </WrapPanel>
-        </suki:GlassCard>
         <suki:GlassCard IsVisible="{calcBinding:Binding 'EnabledExternalNotificationProviderCount > 0'}"
                         Padding="25,7,25,7">
             <StackPanel Spacing="8">

@@ -45,25 +45,24 @@ public partial class MaaProcessor
             && !shopMessage.StartsWith("回忆小铺：刷到金币商品，暂停刷新：", StringComparison.Ordinal)) return;
 
         var run = Volatile.Read(ref _runNotification);
-        if (run is null || ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.Count == 0
-            || !Instances.ExternalNotificationSettingsUserControlModel.NotifyOnMemoryShopMatch) return;
+        if (run is null || ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.Count == 0) return;
 
-        var send = Task.Run(() => SendRunNotificationAsync(line[prefix.Length..]));
+        var send = Task.Run(() => SendRunNotificationAsync(line[prefix.Length..], "ServerChanMemoryShopTitle".ToLocalization()));
         Volatile.Write(ref run.MemoryShopNotifications, Task.WhenAll(run.MemoryShopNotifications, send));
     }
 
     private void StartRunNotification(bool onlyStart)
     {
         var run = new RunNotification();
-        if (!onlyStart && ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.Count > 0
-            && Instances.ExternalNotificationSettingsUserControlModel.NotifyOnActivityDeadline)
+        if (!onlyStart && ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.Count > 0)
         {
-            var activities = DispatcherHelper.RunOnMainThread(() =>
+            var (count, activities) = DispatcherHelper.RunOnMainThread(() =>
                 ActivityDeadlineFeed.Instance.GetUpcomingNotification(DateTimeOffset.UtcNow));
-            if (activities.Length > 0)
+            if (count > 0)
             {
                 var title = "ExternalNotificationActivityBeforeTasks".ToLocalization();
-                run.StartNotification = SendRunNotificationAsync($"{title}\n\n{activities}");
+                run.StartNotification = SendRunNotificationAsync($"{title}\n\n{activities}",
+                    "ServerChanActivityTitle".ToLocalizationFormatted(false, count.ToString(CultureInfo.CurrentCulture)));
             }
         }
         Volatile.Write(ref _runNotification, run);
@@ -75,10 +74,11 @@ public partial class MaaProcessor
         if (status is not (MFATask.MFATaskStatus.SUCCEEDED or MFATask.MFATaskStatus.FAILED)
             || ExternalNotificationSettingsUserControlModel.EnabledExternalNotificationProviderList.Count == 0) return;
 
-        var settings = Instances.ExternalNotificationSettingsUserControlModel;
+        string serverChanTitle;
         var message = new List<string>();
-        if (status == MFATask.MFATaskStatus.FAILED && settings.NotifyOnTaskFailed)
+        if (status == MFATask.MFATaskStatus.FAILED)
         {
+            serverChanTitle = "ServerChanTaskFailedTitle".ToLocalization();
             var instanceName = MaaProcessorManager.Instance.GetInstanceName(InstanceId);
             var failedTask = run?.FailedTaskName;
             message.Add(LangKeys.TaskFailed.ToLocalization());
@@ -86,23 +86,25 @@ public partial class MaaProcessor
             if (!string.IsNullOrWhiteSpace(failedTask))
                 message.Add("ExternalNotificationFailedTaskName".ToLocalizationFormatted(false, failedTask));
         }
-        else if (status == MFATask.MFATaskStatus.SUCCEEDED && !onlyStart && settings.NotifyOnTaskCompleted)
+        else if (!onlyStart)
         {
+            serverChanTitle = "ServerChanTaskCompletedTitle".ToLocalization();
+            var settings = Instances.ExternalNotificationSettingsUserControlModel;
             message.Add(settings.EnabledCustom && !string.IsNullOrWhiteSpace(settings.CustomSuccessText)
                 ? settings.CustomSuccessText : LangKeys.TaskAllCompleted.ToLocalization());
         }
-
-        var activities = !onlyStart && settings.NotifyOnActivityDeadline
-            ? DispatcherHelper.RunOnMainThread(() => ActivityDeadlineFeed.Instance.GetUpcomingNotification(DateTimeOffset.UtcNow))
-            : string.Empty;
-        if (message.Count == 0 && activities.Length == 0)
+        else
         {
             if (run is not null) await Volatile.Read(ref run.MemoryShopNotifications);
             return;
         }
+
+        var activities = !onlyStart
+            ? DispatcherHelper.RunOnMainThread(() => ActivityDeadlineFeed.Instance.GetUpcomingNotification(DateTimeOffset.UtcNow).Text)
+            : string.Empty;
         if (activities.Length > 0)
         {
-            if (message.Count > 0) message.Add(string.Empty);
+            message.Add(string.Empty);
             message.Add("ExternalNotificationActivityAfterTasks".ToLocalization());
             message.Add(activities);
         }
@@ -114,15 +116,15 @@ public partial class MaaProcessor
         }
 
         if (run is not null) await Task.WhenAll(run.StartNotification, Volatile.Read(ref run.MemoryShopNotifications));
-        await SendRunNotificationAsync(string.Join('\n', message));
+        await SendRunNotificationAsync(string.Join('\n', message), serverChanTitle);
     }
 
-    private static async Task SendRunNotificationAsync(string message)
+    private static async Task SendRunNotificationAsync(string message, string serverChanTitle)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
         try
         {
-            await ExternalNotificationHelper.ExternalNotificationAsync(message, timeout.Token).WaitAsync(timeout.Token);
+            await ExternalNotificationHelper.ExternalNotificationAsync(message, timeout.Token, serverChanTitle).WaitAsync(timeout.Token);
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested)
         {
