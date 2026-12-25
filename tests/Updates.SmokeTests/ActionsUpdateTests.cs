@@ -23,7 +23,7 @@ internal static class ActionsUpdateTests
             check(await source.FindDeltaAsync("owner", "repo", "v2", "v1", Fixture.FullName, fixture.FullHash) == null, "No token selected Actions");
             check(fixture.Requests == 0, "No-token lookup sent an Actions request");
         }
-        foreach (var mode in new[] { "success", "annotated", "pagination", "manual" })
+        foreach (var mode in new[] { "success", "annotated", "pagination", "manual", "failed-run", "partial-index", "partial-payload" })
         {
             using var fixture = new Fixture(check, mode);
             using var client = new HttpClient(fixture);
@@ -33,16 +33,25 @@ internal static class ActionsUpdateTests
             var destination = Path.Combine(root, "actions-" + mode + ".zip");
             await source.DownloadDeltaAsync("owner", "repo", delta!, destination);
             check(File.ReadAllBytes(destination).SequenceEqual(fixture.InnerZip), "Incorrect inner ZIP extracted");
-            check(fixture.Downloaded.SequenceEqual(new long[] { 1, 2 }), "Downloaded an unrelated platform or baseline");
+            long[] expected = mode is "partial-index" or "partial-payload" ? [3, 1, 2] : [1, 2];
+            check(fixture.Downloaded.SequenceEqual(expected), "Unexpected Actions downloads: " + mode);
             check(!File.Exists(destination + ".artifact"), "Artifact wrapper was not cleaned up");
         }
         foreach (var mode in new[] { "expired-index", "expired-delta", "missing-delta", "wrong-commit", "wrong-workflow",
-                     "wrong-tag", "wrong-repository", "failed-run", "pr-run", "wrong-baseline", "wrong-platform", "wrong-full-hash" })
+                     "wrong-tag", "wrong-repository", "cancelled-run", "running", "pr-run", "wrong-baseline", "wrong-platform", "wrong-full-hash" })
         {
             using var fixture = new Fixture(check, mode);
             using var client = new HttpClient(fixture);
             var source = new GithubActionsUpdateSource(client, "test-token");
             check(await source.FindDeltaAsync("owner", "repo", "v2", "v1", Fixture.FullName, fixture.FullHash) == null, "Unsafe/unavailable delta selected: " + mode);
+        }
+        using (var fixture = new Fixture(check, "failed-run"))
+        using (var client = new HttpClient(fixture))
+        {
+            var source = new GithubActionsUpdateSource(client, "test-token");
+            check(await source.FindDeltaAsync("owner", "repo", "v2", "v1", Fixture.FullName, new string('0', 64)) == null,
+                "Failed workflow bypassed the full package hash check");
+            check(fixture.Downloaded.SequenceEqual(new long[] { 1 }), "Expected only the failed workflow's index");
         }
         foreach (var mode in new[] { "unauthorized", "forbidden", "expired-download", "index-digest", "wrong-version", "wrong-source" })
         {
@@ -123,6 +132,7 @@ internal static class ActionsUpdateTests
         private readonly Action<bool, string> check;
         private readonly string mode;
         private readonly byte[] metadata;
+        private readonly byte[]? partialMetadata;
         private readonly byte[] wrapper;
         private readonly string metadataName = "update-metadata-" + Hash(Encoding.UTF8.GetBytes("v2"))[..24];
         public readonly byte[] InnerZip = Zip(new Dictionary<string, byte[]> { ["update-manifest.json"] = Encoding.UTF8.GetBytes("{}") });
@@ -157,6 +167,13 @@ internal static class ActionsUpdateTests
                     fullSha256 = mode == "wrong-full-hash" ? new string('0', 64) : FullHash } }
             };
             metadata = Zip(new Dictionary<string, byte[]> { ["update-index.json"] = JsonSerializer.SerializeToUtf8Bytes(index) });
+            // A newer failed run for this tag may be missing the entry or its payload.
+            if (mode is "partial-index" or "partial-payload")
+            {
+                var partial = index with { source = index.source with { runId = "43" },
+                    deltas = mode == "partial-index" ? [] : index.deltas };
+                partialMetadata = Zip(new Dictionary<string, byte[]> { ["update-index.json"] = JsonSerializer.SerializeToUtf8Bytes(partial) });
+            }
             var files = new Dictionary<string, byte[]> { [mode == "traversal" ? "../" + deltaName : deltaName] = InnerZip };
             if (mode == "extra-file") files["extra"] = [];
             wrapper = Zip(files);
@@ -184,23 +201,38 @@ internal static class ActionsUpdateTests
                 response = new(HttpStatusCode.OK) { Content = new StreamContent(new StalledStream()) };
             else if (mode == "unauthorized") response = new(HttpStatusCode.Unauthorized);
             else if (mode == "forbidden") response = new(HttpStatusCode.Forbidden);
-            else if (uri.Host == "storage.example") response = new(HttpStatusCode.OK) { Content = new ByteArrayContent(path == "/1" ? metadata : wrapper) };
+            else if (uri.Host == "storage.example") response = new(HttpStatusCode.OK)
+            {
+                Content = new ByteArrayContent(path switch { "/1" => metadata, "/3" => partialMetadata!, _ => wrapper })
+            };
             else if (path.EndsWith("/git/ref/tags/v2")) response = Json(new { @object = new { type = mode == "annotated" ? "tag" : "commit", sha = Sha } });
             else if (path.EndsWith("/git/tags/" + Sha)) response = Json(new { @object = new { type = "commit", sha = Sha } });
             else if (path.EndsWith("/actions/artifacts"))
             {
                 var items = new[] { Artifact(1, mode == "expired-index") };
+                if (partialMetadata != null)
+                    items = [new { id = 3, name = metadataName, expired = false, digest = "sha256:" + Hash(partialMetadata),
+                        workflow_run = new { id = 43, head_sha = Sha } }, .. items];
                 // Query places page last; distinguish page=1 from per_page=100.
                 if (mode == "pagination" && uri.Query.EndsWith("&page=1")) items = Enumerable.Repeat<object>(new { name = "other" }, 100).ToArray();
                 response = Json(new { artifacts = items });
             }
-            else if (path.EndsWith("/actions/runs/42")) response = Json(new
+            else if (path.EndsWith("/actions/runs/42") || path.EndsWith("/actions/runs/43")) response = Json(new
             {
-                status = "completed", conclusion = mode == "failed-run" ? "failure" : "success",
+                status = mode == "running" ? "in_progress" : "completed",
+                conclusion = path.EndsWith("/43") ? "failure" : mode switch
+                {
+                    "failed-run" => "failure",
+                    "cancelled-run" => "cancelled",
+                    "running" => null,
+                    _ => "success"
+                },
                 @event = mode == "pr-run" ? "pull_request" : mode == "manual" ? "workflow_dispatch" : "push", head_branch = mode == "wrong-tag" ? "main" : "v2", head_sha = Sha,
                 path = mode == "wrong-workflow" ? ".github/workflows/test.yml" : ".github/workflows/install.yml",
                 head_repository = new { full_name = mode == "wrong-repository" ? "fork/repo" : "owner/repo" }
             });
+            else if (mode == "partial-payload" && path.EndsWith("/actions/runs/43/artifacts"))
+                response = Json(new { artifacts = Array.Empty<object>() });
             else if (path.EndsWith("/actions/runs/42/artifacts"))
             {
                 var items = mode == "missing-delta" ? Array.Empty<object>() : new[] { Artifact(2, mode == "expired-delta") };

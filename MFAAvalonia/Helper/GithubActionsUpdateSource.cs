@@ -93,7 +93,8 @@ internal sealed class GithubActionsUpdateSource(HttpClient client, string token,
                     || !metadata.TryGetProperty("workflow_run", out var origin) || Text(origin, "head_sha") != sha) continue;
                 var runId = origin.GetProperty("id").GetInt64();
                 var run = await JsonAsync($"{api}/actions/runs/{runId}", cancellation);
-                if (Text(run, "status") != "completed" || Text(run, "conclusion") != "success"
+                // Another platform can fail after this platform's packages have been published.
+                if (Text(run, "status") != "completed" || Text(run, "conclusion") is not ("success" or "failure")
                     || Text(run, "event") is not ("push" or "workflow_dispatch")
                     || Text(run, "head_branch") != version || Text(run, "head_sha") != sha
                     || Text(run, "path").Split('@')[0] != ".github/workflows/install.yml"
@@ -121,7 +122,7 @@ internal sealed class GithubActionsUpdateSource(HttpClient client, string token,
                     && Text(d, "fullSha256").Equals(fullSha256, StringComparison.OrdinalIgnoreCase)
                     && Text(d, "baseVersion") == baseline && Text(d, "version") == version
                     && NormalizePlatform(Text(d, "platform")) == platform).ToArray();
-                if (matches.Length == 0) return null;
+                if (matches.Length == 0) continue;
                 if (matches.Length != 1) throw new InvalidDataException("增量索引存在重复项。");
                 var delta = matches[0];
                 var asset = Text(delta, "asset");
@@ -135,7 +136,7 @@ internal sealed class GithubActionsUpdateSource(HttpClient client, string token,
                     var payloads = (await JsonAsync($"{api}/actions/runs/{runId}/artifacts?per_page=100&page={artifactPage}", cancellation)).GetProperty("artifacts");
                     var payload = payloads.EnumerateArray().FirstOrDefault(a => Text(a, "name") == asset[..^4] && Available(a));
                     if (payload.ValueKind != JsonValueKind.Undefined) return new GithubActionsDelta(Artifact(payload), asset, hash, size);
-                    if (payloads.GetArrayLength() < 100) return null;
+                    if (payloads.GetArrayLength() < 100) break;
                 }
             }
             if (artifacts.GetArrayLength() < 100) return null;
