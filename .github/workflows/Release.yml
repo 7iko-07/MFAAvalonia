@@ -89,20 +89,6 @@ jobs:
             compress_cmd: "zip -r -9"
             ext: zip
 
-          - os: macos-latest
-            platform: osx
-            arch: x64
-            compress_cmd: "zip -r -9"
-            ext: zip
-            is_macos: true
-            
-          - os: macos-latest
-            platform: osx
-            arch: arm64
-            compress_cmd: "zip -r -9"
-            ext: zip
-            is_macos: true
-
           - os: windows-latest
             platform: win
             arch: x64
@@ -116,7 +102,7 @@ jobs:
             ext: zip
       fail-fast: false
 
-    steps:
+    steps: &build_steps
       - name: Checkout Code
         uses: actions/checkout@v5
 
@@ -159,7 +145,7 @@ jobs:
           dotnet run --project tests/Version.SmokeTests/Version.SmokeTests.csproj -c Release -- "${verify_args[@]}"
 
       - name: Sign macOS App with Adhoc Certificate
-        if: ${{ matrix.is_macos == true }} 
+        if: runner.os == 'macOS'
         run: |
           # 进入发布目录
           PUBLISH_DIR="bin/AnyCPU/Release/${{ matrix.platform }}-${{ matrix.arch }}/publish"
@@ -189,8 +175,21 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}-${{ matrix.arch }}
+          if-no-files-found: error
           path: |
             bin/AnyCPU/Release/${{ matrix.platform }}-${{ matrix.arch }}/*.zip
+
+  build_macos:
+    name: Build (osx-${{ matrix.arch }})
+    runs-on: macos-latest
+    needs: [ changelog, meta ]
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [osx]
+        arch: [x64, arm64]
+        compress_cmd: ["zip -r -9"]
+    steps: *build_steps
 
   release:
     name: Create Release
@@ -201,9 +200,13 @@ jobs:
       - name: Download Artifacts
         uses: actions/download-artifact@v4
         with:
+          pattern: '{win,linux}-*'
           path: artifacts
-        
-      - name: Process and package artifacts
+
+      - &package_artifacts
+        name: Process and package artifacts
+        env:
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
         run: |
           cd artifacts
           for f in *; do
@@ -238,8 +241,8 @@ jobs:
               echo "Set execute permission for all .sh files"
               
               # Create tar.gz with preserved permissions
-              tar -cpzf ../MFAAvalonia-${{ needs.meta.outputs.tag }}-${f}.tar.gz .
-              echo "Created archive with preserved permissions: MFAAvalonia-${{ needs.meta.outputs.tag }}-${f}.tar.gz"
+              tar -cpzf "../MFAAvalonia-${RELEASE_TAG}-${f}.tar.gz" .
+              echo "Created archive with preserved permissions: MFAAvalonia-${RELEASE_TAG}-${f}.tar.gz"
               
               cd ..
               # Remove the original directory to avoid duplicate files
@@ -266,6 +269,25 @@ jobs:
           generate_release_notes: true
         env:
           TOKEN: ${{ secrets.MFA_TOKEN }}
+
+  upload_macos:
+    name: Upload macOS Release Assets
+    needs: [ meta, release, build_macos ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download macOS Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: 'osx-*'
+          path: artifacts
+
+      - *package_artifacts
+
+      - name: Attach macOS packages to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.meta.outputs.tag }}
+        run: gh release upload "$RELEASE_TAG" artifacts/*.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Trigger MirrorChyanUploading
         if: ${{ github.repository_owner == 'MaaXYZ' }}
